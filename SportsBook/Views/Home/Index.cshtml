@@ -1,0 +1,180 @@
+@using System.Linq
+@model SportsBook.Models.HomeViewModel
+
+@{
+    var auth = Request.Cookies["TBAuth"];
+    bool isLoggedIn = auth != null;
+}
+
+<h3>ตารางการจองวันที่ @Model.Date.ToString("dd/MM/yyyy")</h3>
+
+<form class="mb-3" method="get">
+    <div class="row g-2 align-items-end">
+        <div class="col-auto">
+            <label class="form-label">เลือกวันที่</label>
+            <input type="date" name="date" class="form-control" value='@Model.Date.ToString("yyyy-MM-dd")' />
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">ตรวจสอบเวลาว่าง</button>
+        </div>
+
+        @if (isLoggedIn)
+        {
+            <div class="col-auto">
+                <button type="button" id="btnBook" class="btn btn-success" disabled>จอง</button>
+                <small id="selSummary" class="text-muted ms-2"></small>
+            </div>
+        }
+        else
+        {
+            <div class="col-auto">
+                <a class="btn btn-outline-secondary" href="@Url.Action("Login","Account")">เข้าสู่ระบบเพื่อจอง</a>
+            </div>
+        }
+    </div>
+</form>
+
+<div class="schedule-scroll table-responsive-md">
+    <div class="table-responsive">
+        <table class="table schedule-grid" id="timelineTable" data-slot="@Model.SlotMinutes">
+            <thead>
+                <tr>
+                    <th class="sticky col-court">สนาม\เวลา</th>
+                    @for (var t = Model.Open; t < Model.Close; t = t.AddMinutes(Model.SlotMinutes))
+                    {
+                        <th class="sticky time-label">@t.ToString("HH:mm")</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr class="@(row.IsClosed ? "court-closed" : "")"
+                        data-court-id="@row.CourtId"
+                        data-court-name="@row.CourtName">
+                        <th class="sticky col-court court-name court-palette-@(@row.CourtId % 8)">
+                            <span class="court-color"></span>@row.CourtName
+                        </th>
+
+                        @if (row.IsClosed)
+                        {
+                            <td colspan="@Model.TimeLabels.Count" class="timeslot closed" title="สนามนี้ปิดให้บริการ">
+                                <div class="pill pill-closed">ปิดสนาม / จองไม่ได้</div>
+                            </td>
+                        }
+                        else
+                        {
+                            var cells = row.Cells;
+                            int idx = 0;
+                            while (idx < cells.Count)
+                            {
+                                var c = cells[idx];
+
+                                if (c.IsBooked)
+                                {
+                                    int span = 1;
+                                    var who = c.FullName ?? "";
+                                    while (idx + span < cells.Count)
+                                    {
+                                        var next = cells[idx + span];
+                                        bool same = next.IsBooked && (next.FullName ?? "") == who;
+                                        if (!same) { break; }
+                                        span++;
+                                    }
+
+                                    var st = TimeSpan.Parse(c.TimeLabel);
+                                    var en = st.Add(TimeSpan.FromMinutes(span * Model.SlotMinutes));
+                                    string startStr = st.ToString(@"hh\:mm");
+                                    string endStr = en.ToString(@"hh\:mm");
+                                    string pillText = (who ?? "") + " " + startStr.Replace(":", ".") + "-" + endStr.Replace(":", ".") + " น.";
+
+                                    var phone = c.Phone ?? "";
+                                    var titleTxt = ((who ?? "").Trim()
+                                                   + (string.IsNullOrEmpty(phone) ? "" : " (" + phone + ")")
+                                                   + " " + startStr + "-" + endStr).Trim();
+
+                                    <td class="timeslot booked merged"
+                                        colspan="@span"
+                                        data-start="@c.TimeLabel"
+                                        data-span="@span"
+                                        title="@titleTxt"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        data-booking-id="@(c.BookingId ?? 0)"
+                                        data-name="@who"
+                                        data-phone="@phone">
+                                        <div class="pill"><span class="pill-name">@pillText</span></div>
+                                    </td>
+
+                                    idx += span;
+                                }
+                                else
+                                {
+                                    <td class="timeslot free" data-time="@c.TimeLabel" title="ว่าง"></td>
+                                    idx++;
+                                }
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<form id="bookingForm" method="post" action="@Url.Action("Create","Booking")">
+    <input type="hidden" name="courtId" />
+    <input type="hidden" name="date" value='@Model.Date.ToString("yyyy-MM-dd")' />
+    <input type="hidden" name="start" />
+    <input type="hidden" name="end" />
+</form>
+
+<link href="~/Content/schedule.mobile.css?v=6" rel="stylesheet" />
+<script src="~/Scripts/schedule-mobile.js?v=6"></script>
+<script src="~/Scripts/timeline.js?v=6"></script>
+
+<script>
+    (function () {
+        var table = document.getElementById('timelineTable');
+        var form = document.getElementById('bookingForm');
+        var btn = document.getElementById('btnBook');
+        var sumEl = document.getElementById('selSummary');
+        if (!table || !form || !btn) return;
+
+        function fillAndEnable(courtId, start, end, courtName) {
+            form.elements['courtId'].value = courtId || '';
+            form.elements['start'].value = start || '';
+            form.elements['end'].value = end || '';
+            var ok = !!(courtId && start && end);
+            btn.disabled = !ok;
+            if (sumEl) sumEl.textContent = ok ? ('เลือก ' + start + ' - ' + end + (courtName ? ' (' + courtName + ')' : '')) : '';
+        }
+
+        // timeline.js จะเรียก callback นี้เมื่อเลือกช่วงเสร็จ
+        window.onSlotSelected = function (data) {
+            // data = { courtId, start, end }
+            var row = table.querySelector('tr[data-court-id="' + data.courtId + '"]');
+            var courtName = row ? (row.dataset.courtName || '') : '';
+            fillAndEnable(data.courtId, data.start, data.end, courtName);
+            console.log('[Index] onSlotSelected:', data);
+        };
+
+        // ปุ่ม จอง
+        btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            form.submit();
+        });
+
+        // bootstrap tooltip (ถ้ามี)
+        document.addEventListener('DOMContentLoaded', function () {
+            var els = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            els.forEach(function (el) { if (window.bootstrap?.Tooltip) new bootstrap.Tooltip(el); });
+        });
+    })();
+</script>
+
+<div class="zoom-controls">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomOut">–</button>
+    <span id="zoomPct" class="mx-1 small">100%</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="zoomIn">+</button>
+</div>

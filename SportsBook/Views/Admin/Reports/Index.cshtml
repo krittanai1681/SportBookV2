@@ -1,0 +1,132 @@
+@model System.Data.DataTable
+@{
+    ViewBag.Title = "รายงานการจอง (แบบประวัติการจอง)";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string qFrom = ViewBag.From as string ?? "";
+    string qTo = ViewBag.To as string ?? "";
+    string qStatus = ViewBag.Status as string ?? "";
+    string qFullName = ViewBag.FullName as string ?? "";
+    string qCourt = ViewBag.Court as string ?? "";
+
+    decimal total = 0m;
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="mb-0">@ViewBag.Title</h3>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary" href="@Url.Action("ReportsCsv","Admin", new { from=qFrom, to=qTo, status=qStatus, FullName=qFullName, court=qCourt })">CSV</a>
+            <a class="btn btn-outline-success" href="@Url.Action("ReportsExcel","Admin", new { from=qFrom, to=qTo, status=qStatus, FullName=qFullName, court=qCourt })">Excel</a>
+            <button type="button" class="btn btn-primary d-print-none" onclick="window.print()">พิมพ์ / PDF</button>
+        </div>
+    </div>
+
+    <form class="row g-2 mb-3" method="get" action="@Url.Action("Reports","Admin")">
+        <div class="col-6 col-md-3">
+            <label class="form-label">จากวันที่</label>
+            <input type="date" name="from" class="form-control" value="@qFrom" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">ถึงวันที่</label>
+            <input type="date" name="to" class="form-control" value="@qTo" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">สถานะ</label>
+            <select name="status" class="form-select">
+                <option value="">-- ทั้งหมด --</option>
+                <option value="รอชำระ" @(qStatus == "รอชำระ" ? "selected" : "")>รอชำระ</option>
+                <option value="ชำระแล้ว" @(qStatus == "ชำระแล้ว" ? "selected" : "")>ชำระแล้ว</option>
+                <option value="ยกเลิก" @(qStatus == "ยกเลิก" ? "selected" : "")>ยกเลิก</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">ผู้จอง</label>
+            <input type="text" name="FullName" class="form-control" value="@qFullName" placeholder="เช่น ชื่อผู้จอง" />
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label">สนาม</label>
+            <input type="text" name="court" class="form-control" value="@qCourt" placeholder="เช่น สนาม A" />
+        </div>
+        <div class="col-12 col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">กรอง</button>
+        </div>
+        <div class="col-12 col-md-2 d-flex align-items-end">
+            <a class="btn btn-outline-secondary w-100" href="@Url.Action("Reports","Admin")">ล้างตัวกรอง</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>วันที่</th>
+                    <th>สนาม</th>
+                    <th>เวลา</th>
+                    <th>จำนวนชั่วโมง</th>
+                    <th>ผู้จอง</th>
+                    <th class="text-end">สถานะ</th>
+                    <th class="text-end">ยอด</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow row in Model.Rows)
+                {
+                    var date = System.Convert.ToDateTime(row["BookingDate"]);
+
+                    System.TimeSpan st, en;
+                    try { st = row["StartTime"] is System.TimeSpan ? (System.TimeSpan)row["StartTime"] : System.TimeSpan.Parse(System.Convert.ToString(row["StartTime"])); }
+                    catch { st = System.TimeSpan.Zero; }
+                    try { en = row["EndTime"] is System.TimeSpan ? (System.TimeSpan)row["EndTime"] : System.TimeSpan.Parse(System.Convert.ToString(row["EndTime"])); }
+                    catch { en = System.TimeSpan.Zero; }
+
+                    if (en < st) { en = en.Add(new System.TimeSpan(24, 0, 0)); }
+
+                    var dur = en - st;
+                    if (dur.TotalMinutes < 0) { dur = dur.Add(new System.TimeSpan(24, 0, 0)); }
+                    string durLabel = ((int)dur.TotalHours).ToString() + "." + dur.Minutes.ToString("00") + " ชม.";
+
+                    decimal amt = 0m; try { amt = System.Convert.ToDecimal(row["TotalAmount"]); } catch { }
+                    total += amt;
+
+                    string courtName = System.Convert.ToString(row["CourtName"]);
+                    string statusTxt = System.Convert.ToString(row["Status"]);
+                    string FullName = row.Table.Columns.Contains("FullName") ? System.Convert.ToString(row["FullName"]) : "";
+
+                    string timeStr = st.ToString(@"hh\:mm") + " - " + en.ToString(@"hh\:mm");
+
+                    <tr>
+                        <td>@date.ToString("dd/MM/yyyy")</td>
+                        <td>@courtName</td>
+                        <td>@timeStr</td>
+                        <td>@durLabel</td>
+                        <td>@FullName</td>
+                      @*  <td class="text-end">@statusTxt</td>*@
+
+                        <td class="text-end">
+                            @{
+                                string statusClass = "badge-status";
+                                var statusLower = (statusTxt ?? string.Empty).Trim();
+                                if (statusLower == "รอชำระ") { statusClass += " waiting"; }
+                                else if (statusLower == "ชำระแล้ว") { statusClass += " paid"; }
+                                else if (statusLower == "ยกเลิก") { statusClass += " cancel"; }
+                            }
+                            <span class="badge @statusClass">@statusTxt</span>
+                        </td>
+
+
+                        <td class="text-end">@amt.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="6" class="text-end">รวมทั้งหมด</th>
+                    <th class="text-end">@total.ToString("N2")</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+ 

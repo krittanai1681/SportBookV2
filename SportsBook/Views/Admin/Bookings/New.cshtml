@@ -1,0 +1,62 @@
+﻿@using System
+@using System.Data
+@{
+    var users = (DataTable)ViewBag.Users;
+    var courts = (DataTable)ViewBag.Courts;
+    string dateStr = ((DateTime)ViewBag.Today).ToString("yyyy-MM-dd");
+}
+<h3>จองสนาม (Admin)</h3>
+
+@if (TempData["err"] != null)
+{<div class="alert alert-danger">@TempData["err"]</div>}
+@if (TempData["ok"] != null)
+{<div class="alert alert-success">@TempData["ok"]</div>}
+
+<form method="post" action="@Url.Action("NewBooking","Admin")" class="row g-3">
+    <div class="col-md-4">
+        <label class="form-label">ผู้ใช้งาน</label>
+        <select class="form-select" name="UserId" required>
+            @foreach (DataRow u in users.Rows)
+            {
+                <option value="@u["UserId"]">@u["FullName"]</option>
+}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">สนาม</label>
+        <select class="form-select" name="CourtId" required>
+            @foreach (DataRow c in courts.Rows)
+            {
+                <option value="@c["CourtId"]">@c["CourtName"]</option>
+}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">วันที่</label>
+        <input class="form-control" type="date" name="BookingDate" value="@dateStr" required />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">เริ่ม</label>
+        <input class="form-control" type="time" name="StartTime" required />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">สิ้นสุด</label>
+        <input class="form-control" type="time" name="EndTime" required />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">สถานะ</label>
+        <select class="form-select" name="Status">
+                        <option selected>รอชำระ</option>
+            <option>ชำระแล้ว</option>
+            <option>ยกเลิก</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">ยอดรวม (บาท)</label>
+        <input class="form-control" type="number" step="0.01" name="TotalAmount" placeholder="ปล่อยว่างเพื่อคำนวณอัตโนมัติ" />
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">สร้างการจอง</button>
+        <a class="btn btn-secondary" href="@Url.Action("Bookings","Admin")">← กลับ</a>
+    </div>
+</form>

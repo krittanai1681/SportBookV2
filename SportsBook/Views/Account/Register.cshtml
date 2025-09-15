@@ -1,0 +1,58 @@
+@{
+    ViewBag.Title = "สมัครสมาชิก";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-lg-5">
+          <div class="text-center mb-4">
+            <img src="~/Content/img/logo-itech.jpg" alt="logo" style="height:60px" class="mb-2" />
+            <h2 class="fw-bold mb-0">สมัครสมาชิก</h2>
+            <div class="text-muted">สร้างบัญชีใหม่เพื่อจองสนามได้สะดวก</div>
+          </div>
+          @if (ViewBag.Error != null) {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+          }
+          @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "vstack gap-3" }))
+          {
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">ชื่อ-นามสกุล</label>
+                <input type="text" name="FullName" class="form-control form-control-lg" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">อีเมล</label>
+                <input type="email" name="Email" class="form-control form-control-lg" required />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">เบอร์โทร</label>
+                <input type="tel" name="Phone" class="form-control form-control-lg" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Line ID</label>
+                <input type="text" name="LineId" class="form-control form-control-lg" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">รหัสผ่าน</label>
+                <input type="password" name="Password" class="form-control form-control-lg" minlength="6" required />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">ยืนยันรหัสผ่าน</label>
+                <input type="password" name="ConfirmPassword" class="form-control form-control-lg" minlength="6" required />
+              </div>
+            </div>
+            <div class="d-grid mt-3">
+              <button class="btn btn-primary btn-lg">สร้างบัญชี</button>
+            </div>
+            <div class="text-center mt-3">
+              มีบัญชีแล้ว? <a href="@Url.Action("Login","Account")">เข้าสู่ระบบ</a>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

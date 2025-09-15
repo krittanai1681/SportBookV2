@@ -1,0 +1,17 @@
+<h3>Admin Dashboard</h3>
+<div class="row g-3">
+  <div class="col-md-3"><div class="card text-bg-primary"><div class="card-body"><div>การจองวันนี้</div><div class="fs-2">@ViewBag.Today</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-info"><div class="card-body"><div>การจองเดือนนี้</div><div class="fs-2">@ViewBag.Month</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-success"><div class="card-body"><div>การจองปีนี้</div><div class="fs-2">@ViewBag.Year</div></div></div></div>
+  <div class="col-md-3"><div class="card text-bg-warning"><div class="card-body"><div>รายได้รวม</div><div class="fs-2">@ViewBag.Revenue</div></div></div></div>
+</div>
+<canvas id="chart" class="mt-4"></canvas>
+<script>
+(async () => {
+  const ctx = document.getElementById('chart');
+  new Chart(ctx, { type: 'line', data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets: [{ label: 'แนวโน้ม (ตัวอย่าง)', data: [5,7,3,6,2,9,4]}]
+  }});
+})();
+</script>

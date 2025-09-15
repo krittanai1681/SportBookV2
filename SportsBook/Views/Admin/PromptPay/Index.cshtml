@@ -1,0 +1,57 @@
+﻿@model System.Data.DataRow
+@{ ViewBag.Title = "ตั้งค่า PromptPay"; }
+
+<h3>ตั้งค่า PromptPay</h3>
+@if (TempData["ok"] != null)
+{<div class="alert alert-success">@TempData["ok"]</div>}
+
+<form method="post" action="@Url.Action("PromptPaySave","Admin")">
+    @Html.AntiForgeryToken()
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="IsEnabled" id="IsEnabled"
+               @(Convert.ToInt32(Model["IsEnabled"]) == 1 ? "checked" : "")>
+        <label class="form-check-label" for="IsEnabled">เปิดใช้งาน PromptPay</label>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">ประเภทบัญชี</label>
+            <select name="AccountType" class="form-select">
+                @{ var t = Convert.ToString(Model["AccountType"]); }
+                <option value="MOBILE" @(t == "MOBILE" ? "selected" : "")>มือถือ</option>
+                <option value="NATIONAL_ID" @(t == "NATIONAL_ID" ? "selected" : "")>เลขบัตรประชาชน</option>
+                <option value="TAX_ID" @(t == "TAX_ID" ? "selected" : "")>เลขผู้เสียภาษี</option>
+                <option value="EWALLET" @(t == "EWALLET" ? "selected" : "")>e-Wallet ID</option>
+            </select>
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">รหัสบัญชี (เช่น มือถือ ใส่ 08.. ระบบจะบันทึกเป็น 0066…)</label>
+            <input class="form-control" name="AccountId" value="@Model["AccountId"]">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">ชื่อผู้รับ/ร้าน (แสดงใน QR)</label>
+            <input class="form-control" name="MerchantName" value="@Model["MerchantName"]">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">เมือง (ไม่บังคับ)</label>
+            <input class="form-control" name="MerchantCity" value="@Model["MerchantCity"]">
+        </div>
+
+        <div class="col-md-6">
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="UseDynamic" id="UseDynamic"
+                       @(Convert.ToInt32(Model["UseDynamic"]) == 1 ? "checked" : "")>
+                <label class="form-check-label" for="UseDynamic">ใช้ Dynamic QR (รวมยอดเงิน)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="EmbedBookingId" id="EmbedBookingId"
+                       @(Convert.ToInt32(Model["EmbedBookingId"]) == 1 ? "checked" : "")>
+                <label class="form-check-label" for="EmbedBookingId">ฝังเลขการจองไว้ใน Bill No. (62.01)</label>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary mt-3">บันทึก</button>
+</form>

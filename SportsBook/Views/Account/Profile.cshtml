@@ -1,0 +1,41 @@
+<h3>โปรไฟล์ผู้ใช้</h3>
+@if (ViewBag.Ok != null) { <div class="alert alert-success">บันทึกแล้ว</div> }
+@if (TempData["ok"] != null) { <div class="alert alert-success">@TempData["ok"]</div> }
+@if (TempData["err"] != null) { <div class="alert alert-danger">@TempData["err"]</div> }
+<form method="post">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">ชื่อ-นามสกุล</label>
+        <input class="form-control" name="FullName" value="@Model["FullName"]"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">เบอร์โทร</label>
+        <input class="form-control" name="Phone" value="@Model["Phone"]"/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">ไลน์ ไอดี</label>
+        <input class="form-control" name="LineId" value="@Model["LineId"]"/>
+      </div>
+      <button class="btn btn-primary">บันทึก</button>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">เปลี่ยนรหัสผ่าน</div>
+        <div class="card-body">
+          <form method="post" action="@Url.Action("ChangePassword")">
+            <div class="mb-3">
+              <label>รหัสผ่านเดิม</label>
+              <input class="form-control" type="password" name="CurrentPassword"/>
+            </div>
+            <div class="mb-3">
+              <label>รหัสผ่านใหม่</label>
+              <input class="form-control" type="password" name="NewPassword"/>
+            </div>
+            <button class="btn btn-warning">เปลี่ยนรหัสผ่าน</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

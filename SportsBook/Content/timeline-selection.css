@@ -1,0 +1,21 @@
+/* shim for legacy include to avoid 404 */
+@import url('schedule.mobile.css');
+
+/* optional: ถ้าใช้ชื่อคลาสประมาณนี้อยู่ ก็จะได้ดูดีขึ้นบนมือถือด้วย */
+.timeline-selection {
+    pointer-events: none;
+}
+
+    .timeline-selection .chip,
+    .booking-chip {
+        min-height: 36px;
+        line-height: 34px;
+        border-radius: 18px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .timeline-selection .slot,
+    .slot {
+        min-width: var(--slot-min, 84px);
+    }

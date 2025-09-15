@@ -1,0 +1,124 @@
+:root {
+    --slot-min: 52px;
+}
+/* ปรับได้ 104–128 ตามชอบ */
+
+.schedule-grid {
+    table-layout: fixed;
+    border-collapse: separate;
+    width: max-content;
+}
+
+    .schedule-grid thead th.sticky {
+        top: 0;
+        background: #fff;
+        z-index: 10;
+    }
+
+    .schedule-grid .col-court.sticky {
+        left: 0;
+        background: #fff;
+        z-index: 11;
+    }
+
+    /* ให้หัวคอลัมน์เวลาและช่องบอดี้กว้างเท่ากันแบบ table-cell */
+    .schedule-grid thead th.time-label,
+    .schedule-grid tbody td.timeslot {
+        width: var(--slot-min);
+        min-width: var(--slot-min);
+        max-width: var(--slot-min);
+        text-align: center;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ความสูงและ padding */
+    .schedule-grid td, .schedule-grid th {
+        height: 70px;
+        vertical-align: middle;
+    }
+
+    .schedule-grid thead th, .schedule-grid td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+
+/* แถบสีซ้ายของแต่ละคอร์ท */
+.court-color {
+    width: 6px;
+    min-width: 6px;
+    background: var(--court-color, #bbb);
+    border-radius: 3px;
+    margin-right: 6px;
+    display: inline-block;
+    height: 14px;
+    vertical-align: middle;
+}
+
+/* พาเลตสี */
+.court-palette-0 {
+    --court-color: #4f46e5;
+}
+/* indigo */
+.court-palette-1 {
+    --court-color: #16a34a;
+}
+/* green  */
+.court-palette-2 {
+    --court-color: #dc2626;
+}
+/* red    */
+.court-palette-3 {
+    --court-color: #f59e0b;
+}
+/* amber  */
+.court-palette-4 {
+    --court-color: #0ea5e9;
+}
+/* sky    */
+.court-palette-5 {
+    --court-color: #7c3aed;
+}
+/* violet */
+.court-palette-6 {
+    --court-color: #059669;
+}
+/* emerald*/
+.court-palette-7 {
+    --court-color: #ef4444;
+}
+/* rose   */
+.zoom-controls {
+    position: sticky;
+    bottom: 8px;
+    left: 8px;
+    z-index: 20;
+    display: inline-flex;
+    gap: 6px;
+    background: rgba(255,255,255,.85);
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 6px;
+    backdrop-filter: blur(4px);
+}
+
+    .zoom-controls .btn {
+        padding: 2px 8px;
+    }
+/* ช่วงที่กำลังลากเลือก */
+.schedule-grid td.timeslot.free.selecting {
+    background: rgba(46, 204, 113, 0.18);
+}
+
+/* ช่วงที่เลือกเสร็จแล้ว */
+.schedule-grid td.timeslot.free.selected {
+    background: rgba(46, 204, 113, 0.28);
+    outline: 2px solid rgba(46, 204, 113, 0.65);
+    outline-offset: -2px;
+}
+
+/* กันโดนสีของ .merged/.booked ทับ */
+.schedule-grid td.timeslot.booked.merged .pill {
+    pointer-events: none;
+}

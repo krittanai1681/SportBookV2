@@ -1,0 +1,61 @@
+@model System.Data.DataRow
+@{
+    ViewBag.Title = "แก้ไขผู้ใช้";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-lg-5">
+          <h3 class="mb-4">แก้ไขผู้ใช้</h3>
+          @if (ViewBag.Error != null) {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+          }
+          @using (Html.BeginForm("EditUser", "Admin", FormMethod.Post, new { @class="row g-3" }))
+          {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="UserId" value="@Model["UserId"]" />
+            <div class="col-12 col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล</label>
+              <input type="text" name="FullName" class="form-control" value="@Model["FullName"]" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">อีเมล</label>
+              <input type="email" name="Email" class="form-control" value="@Model["Email"]" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">เบอร์โทร</label>
+              <input type="tel" name="Phone" class="form-control" value="@Model["Phone"]" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Line ID</label>
+              <input type="text" name="LineId" class="form-control" value="@Model["LineId"]" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">สิทธิ์</label>
+              <select name="Role" class="form-select">
+                <option value="User" @(Model["Role"].ToString()=="User"?"selected":"")>User</option>
+                <option value="Admin" @(Model["Role"].ToString()=="Admin"?"selected":"")>Admin</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">สถานะ</label>
+              <select name="Status" class="form-select">
+                <option value="ปกติ" @(Model["Status"].ToString()=="ปกติ"?"selected":"")>ปกติ</option>
+                <option value="บล็อก" @(Model["Status"].ToString()=="บล็อก"?"selected":"")>บล็อก</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">เปลี่ยนรหัสผ่าน (ถ้าต้องการ)</label>
+              <input type="password" name="NewPassword" class="form-control" />
+            </div>
+            <div class="col-12 d-grid mt-2">
+              <button class="btn btn-primary">บันทึก</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

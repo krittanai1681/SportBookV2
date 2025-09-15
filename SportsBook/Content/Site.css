@@ -1,0 +1,236 @@
+/* ===== Booking Board Theme (clean, deduped) ===== */
+:root{
+  --slotWidth:80px;      /* ความกว้างต่อ 1 ช่องเวลา */
+  --rowHeight:48px;      /* ความสูงต่อแถว */
+  --grid:#edf0f2;        /* เส้นกริด */
+  --head-bg:#f8f9fa;     /* พื้นหัวตาราง */
+  --head-fg:#495057;     /* สีตัวอักษรหัวตาราง */
+  --pill-bg1:#ffe5e9;    /* พื้นจอง (ไล่สี) */
+  --pill-bg2:#ffd9df;
+  --pill-border:#ffb4c0;
+  --pill-fg:#b02a37;
+  --hover-free:#f6fbff;  /* hover ช่องว่าง */
+}
+body, button, input, select, textarea {
+    font-family: 'Noto Sans Thai', 'Tahoma', sans-serif;
+}
+/* site.css */
+body {
+    font-family: 'Noto Sans Thai', sans-serif;
+}
+
+/* กล่องตาราง */
+.schedule-card{
+  width:100%;
+  margin:0 auto 24px;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 4px 18px rgba(16,24,40,.06);
+  padding:16px;
+}
+
+/* ตารางหลัก */
+.booking-table{
+  border-collapse:separate;
+  border-spacing:0;
+  width:150%;
+  table-layout:fixed;
+  min-width:calc(160px + var(--slotWidth) * 10);
+}
+.booking-table th,.booking-table td{
+  border:1px solid var(--grid);
+  height:var(--rowHeight);
+  padding:6px 8px;
+  vertical-align:middle;
+  background-clip:padding-box;
+}
+.booking-table thead th{
+  position:sticky;top:0;z-index:2;
+  background:var(--head-bg);color:var(--head-fg);
+  font-weight:600;font-size:.9rem;
+}
+.booking-table .court-col{
+  position:sticky;left:0;z-index:3;background:#fff;
+  width:160px;min-width:160px;font-weight:700;color:#0d6efd;
+  border-right:1px solid var(--grid);
+}
+.booking-table .time-col{min-width:var(--slotWidth);text-align:center;font-size:.85rem;color:#6c757d;}
+
+/* ช่องเวลา */
+.timeslot{position:relative;}
+.timeslot.free:hover{background:var(--hover-free);box-shadow:inset 0 0 0 2px rgba(13,110,253,.2);cursor:crosshair;}
+
+/* แสดงชื่อผู้จองแบบ pill */
+.timeslot.booked::after{
+  content:'';position:absolute;inset:6px;border-radius:10px;
+  background:linear-gradient(135deg,var(--pill-bg1),var(--pill-bg2));
+  border:1px solid var(--pill-border);
+}
+.timeslot.booked .slot-content{
+  position:relative;z-index:1;display:block;width:100%;text-align:center;
+  font-weight:600;color:var(--pill-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
+}
+
+/* สโครลแนวนอน */
+.table-responsive::-webkit-scrollbar{height:10px;}
+.table-responsive::-webkit-scrollbar-thumb{background:#cfd6de;border-radius:999px;}
+.table-responsive::-webkit-scrollbar-track{background:transparent;}
+
+/* มือถือ/จอเล็ก */
+@media (max-width:992px){
+  .schedule-card{width:100%;border-radius:10px;}
+  :root{--slotWidth:64px;--rowHeight:44px;}
+}
+
+/* pill (รองรับเซลล์ที่ผสาน) */
+.timeslot.booked.merged{padding:0;background:transparent;}
+.timeslot.booked .pill{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  height:32px;margin:6px;border-radius:999px;
+  background:linear-gradient(135deg,#ffe5e9,#ffd9df);
+  border:1px solid #ffb4c0;color:#b02a37;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;
+  box-shadow:0 1px 3px rgba(176,42,55,.15) inset;
+}
+.timeslot.booked .pill .pill-name{pointer-events:none;}
+.timeslot.booked.merged::after{display:none!important;}
+.timeslot.booked::after{z-index:1;}
+.timeslot.booked .pill{position:relative;z-index:2;}
+
+/* badge เสริม */
+.badge.bg-success{background-color:#16a34a!important;}
+.badge.bg-warning{background-color:#facc15!important;}
+.badge.bg-secondary{background-color:#94a3b8!important;}
+
+/* History page accent */
+.table thead th{background:#f8f9fa;}
+.badge-status{display:inline-block;padding:.35em .6em;border-radius:.5rem;font-size:.85em;}
+.badge-status.waiting{background:#ffe08a;color:#664d03;}
+.badge-status.paid{background:#198754;color:#fff;}
+.badge-status.cancel{background:#dc3545;color:#fff;}
+
+/* ===== Timeline selection (single source of truth) ===== */
+/* พื้นฐานของช่องเวลา */
+#timelineTable td.timeslot{
+  position:relative;
+  transition:background-color .06s linear, box-shadow .06s linear, border-color .06s linear;
+}
+#timelineTable td.timeslot.free{
+  cursor:crosshair;
+  touch-action:none; /* สำคัญสำหรับจอสัมผัส */
+}
+#timelineTable td.timeslot.free:hover{background:rgba(25,135,84,.06);}
+
+/* ขณะกำลังลากเลือก */
+#timelineTable td.timeslot.free.selecting{
+  background:rgba(25,135,84,.18);
+  box-shadow:inset 0 0 0 2px rgba(25,135,84,.55);
+}
+#timelineTable td.timeslot.free.selecting.start{
+  border-left:2px solid #198754;border-top-left-radius:6px;border-bottom-left-radius:6px;
+}
+#timelineTable td.timeslot.free.selecting.end{
+  border-right:2px solid #198754;border-top-right-radius:6px;border-bottom-right-radius:6px;
+}
+
+/* หลังปล่อยเมาส์ให้คงสีไว้ */
+#timelineTable td.timeslot.free.chosen{background:rgba(25,135,84,.18);}
+#timelineTable td.timeslot.free.cstart{box-shadow:inset 2px 0 0 rgba(25,135,84,.65);border-top-left-radius:10px;border-bottom-left-radius:10px;}
+#timelineTable td.timeslot.free.cend{box-shadow:inset -2px 0 0 rgba(25,135,84,.65);border-top-right-radius:10px;border-bottom-right-radius:10px;}
+
+/* ช่องที่จองแล้ว (ถ้ามี class .booked) */
+#timelineTable td.timeslot.booked{background:rgba(220,53,69,.15);color:#842029;}
+
+
+tr.court-closed td {
+    background: #f3f4f6;
+}
+
+.timeslot.closed {
+    text-align: center;
+    color: #6b7280;
+}
+
+.pill-closed {
+    display: inline-block;
+    padding: .4rem .8rem;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+    font-weight: 600;
+    border: 1px solid #d1d5db;
+}
+
+
+/* ให้เลื่อนแนวนอนลื่นบนมือถือ */
+.schedule-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity; /* ช่วยให้ snap เป็นช่วงเวลา */
+    border-radius: 12px;
+}
+
+/* หัวคอลัมน์/แถวให้ติดขอบเวลาเลื่อน */
+.schedule-grid thead th.sticky,
+.schedule-grid .col-court.sticky {
+    position: sticky;
+    background: #fff;
+    z-index: 10;
+}
+
+.schedule-grid thead th.sticky {
+    top: 0;
+}
+
+.schedule-grid .col-court.sticky {
+    left: 0;
+}
+
+/* ปรับขนาด “ช่องเวลา” ให้เหมาะกับจอมือถือ */
+@media (max-width: 768px) {
+    .slot {
+        min-width: 64px;
+    }
+    /* 30 นาที/ช่อง -> 64px กำลังดี */
+    .time-label {
+        font-size: 12px;
+    }
+
+    .court-name {
+        max-width: 110px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .badge, .btn, .btn-sm {
+        font-size: 12px;
+    }
+
+    .booking-chip {
+        height: 36px;
+        line-height: 34px;
+        border-radius: 18px;
+    }
+    /* ชิปจองสีชมพูในภาพ */
+}
+
+/* ให้ไทม์ไลน์ลากนิ้วได้ลื่นๆ */
+.schedule-scroll.is-dragging {
+    cursor: grabbing;
+    scroll-behavior: auto; /* ระหว่างลากไม่ต้อง smooth */
+}
+
+/* ทำให้แต่ละช่อง snap */
+.slot {
+    scroll-snap-align: start;
+}
+
+/* Content/site.css หรือ css ของหน้าประวัติ */
+.table-active {
+    position: sticky;
+    top: 0; /* ถ้าอยู่ใต้ header navbar อาจขยับเป็น 48px */
+    z-index: 1;
+    background: #f8fafc !important; /* กันโปร่ง */
+}

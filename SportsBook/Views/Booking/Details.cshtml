@@ -1,0 +1,52 @@
+﻿@model SportsBook.Models.BookingDetailVm
+@{
+    ViewBag.Title = "รายละเอียดการจอง #" + Model.BookingId;
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">รายละเอียดการจอง #@Model.BookingId</h4>
+        <a href="@Url.Action("History","Booking")" class="btn btn-sm btn-outline-secondary">กลับ</a>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">สนาม</dt>
+            <dd class="col-sm-9">@Model.CourtName</dd>
+            <dt class="col-sm-3">วันที่/เวลา</dt>
+            <dd class="col-sm-9">@Model.DateText @Model.TimeRangeText (@Model.Hours.ToString("0.##") ชม.)</dd>
+            <dt class="col-sm-3">ผู้จอง</dt>
+            <dd class="col-sm-9">@Model.FullName (@Model.Phone) @Model.Email</dd>
+            <dt class="col-sm-3">สถานะ</dt>
+            <dd class="col-sm-9"><span class="badge bg-@Model.StatusBadgeClass">@Model.Status</span></dd>
+            <dt class="col-sm-3">ยอด</dt>
+            <dd class="col-sm-9">@Model.TotalAmount.ToString("N2") บาท</dd>
+            <dt class="col-sm-3">ชำระเงิน</dt>
+            <dd class="col-sm-9">@Model.PaymentMethod</dd>
+            @if (Model.PaidAt.HasValue)
+            {
+                <dt class="col-sm-3">ชำระเมื่อ</dt>
+                <dd class="col-sm-9">@Model.PaidAt.Value.ToString("yyyy-MM-dd HH:mm")</dd>
+            }
+        </dl>
+
+        @if (Model.HasSlip)
+        {
+            <div class="alert alert-info small">มีสลิปแนบในระบบ</div>
+        }
+    </div>
+
+    <h5 class="mt-4">หลักฐานการชำระเงิน</h5>
+    @if (Model.HasSlip)
+    {
+        <a href="@Url.Action("Slip","Booking", new { id = Model.BookingId })" target="_blank">
+            <img src="@Url.Action("Slip","Booking", new { id = Model.BookingId })"
+                 alt="สลิป" class="img-fluid border" style="max-height:400px;" />
+        </a>
+    }
+    else
+    {
+        <p class="text-muted">ยังไม่มีการอัปโหลดสลิป</p>
+    }
+
+
+</div>

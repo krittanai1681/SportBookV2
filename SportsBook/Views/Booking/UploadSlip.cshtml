@@ -1,0 +1,35 @@
+﻿@{
+    ViewBag.Title = "อัปโหลดสลิป #" + ViewBag.BookingId;
+}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">อัปโหลดสลิป #@ViewBag.BookingId</h5>
+        <a href="@Url.Action("History","Booking")" class="btn btn-sm btn-outline-secondary">กลับ</a>
+    </div>
+    <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+        @if (TempData["ok"] != null)
+        {
+            <div class="alert alert-success">@TempData["ok"]</div>
+        }
+
+        <p class="text-muted">สถานะ: @ViewBag.Status — ยอด @String.Format("{0:N2}", (decimal)ViewBag.Amount) บาท</p>
+
+        @using (Html.BeginForm("UploadSlip", "Booking", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.Hidden("id", (int)ViewBag.BookingId)
+
+            <div class="mb-3">
+                <label class="form-label">เลือกไฟล์สลิป (jpg/png/pdf)</label>
+                <input type="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.pdf" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">อัปโหลด</button>
+        }
+    </div>
+
+</div>

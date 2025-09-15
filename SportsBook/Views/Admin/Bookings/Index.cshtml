@@ -1,0 +1,134 @@
+@using System
+@using System.Data
+
+<h3>จัดการการจอง</h3>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label">จากวันที่</label>
+        <input type="date" name="dateFrom" class="form-control" value='@((string)ViewBag.FilterFrom)' />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">ถึงวันที่</label>
+        <input type="date" name="dateTo" class="form-control" value='@((string)ViewBag.FilterTo)' />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">สถานะ</label>
+        @{
+            var fstat = (string)ViewBag.FilterStatus ?? "ทั้งหมด";
+            Func<string, string> sel = s => string.Equals(fstat, s, StringComparison.Ordinal) ? "selected" : "";
+        }
+        <select name="status" class="form-select">
+            <option value="ทั้งหมด" @Html.Raw(sel("ทั้งหมด"))>ทั้งหมด</option>
+            <option value="ชำระแล้ว" @Html.Raw(sel("ชำระแล้ว"))>ชำระแล้ว</option>
+            <option value="รอชำระ" @Html.Raw(sel("รอชำระ"))>รอชำระ</option>
+            <option value="ยกเลิก" @Html.Raw(sel("ยกเลิก"))>ยกเลิก</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">กรอง</button>
+    </div>
+    <div class="col-auto ms-auto d-flex gap-2">
+               <a class="btn btn-success" href="@Url.Action("NewBooking","Admin")">+ เพิ่มการจอง</a>
+    </div>
+</form>
+
+@if (TempData["ok"] != null)
+{<div class="alert alert-success">@TempData["ok"]</div>}
+@if (TempData["err"] != null)
+{<div class="alert alert-danger">@TempData["err"]</div>}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>ผู้จอง</th>
+            <th>สนาม</th>
+            <th>วันที่</th>
+            <th>เวลา</th>
+            <th style="width:260px;">สถานะ</th>
+            <th class="text-end">ยอด (บาท)</th>
+            <th style="width:310px;">สลิป</th>
+            <th style="width:120px;">จัดการ</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (DataRow r in Model.Rows)
+        {
+            int id = Convert.ToInt32(r["BookingId"]);
+            string user = Convert.ToString(r["UserName"]);
+            string court = Convert.ToString(r["Court"]);
+            DateTime d = (DateTime)r["BookingDate"];
+            TimeSpan st = (TimeSpan)r["StartTime"];
+            TimeSpan en = (TimeSpan)r["EndTime"];
+            string status = Convert.ToString(r["Status"]);
+            decimal amt = Convert.ToDecimal(r["TotalAmount"]);
+            bool hasSlip = r.Table.Columns.Contains("HasSlip") && Convert.ToInt32(r["HasSlip"]) == 1;
+
+            string badgeCls =
+                status == "ชำระแล้ว" ? "badge rounded-pill bg-success" :
+                status == "รอชำระ" ? "badge rounded-pill bg-warning text-dark" :
+                                      "badge rounded-pill bg-secondary";
+
+            <tr>
+                <td>@id</td>
+                <td>@user</td>
+                <td>@court</td>
+                <td>@d.ToString("dd/MM/yyyy")</td>
+                <td>@st.ToString("hh\\:mm") - @en.ToString("hh\\:mm")</td>
+
+                <td>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="@badgeCls" style="min-width:72px; text-align:center;">@status</span>
+                        <small class="text-muted">แก้ไขสถานะ:</small>
+                    </div>
+                    <form method="post" action="@Url.Action("UpdateBooking","Admin")" class="d-flex gap-2">
+                        <input type="hidden" name="id" value="@id" />
+                        <select class="form-select form-select-sm" name="status" style="max-width:130px;">
+                            <option @(status == "ชำระแล้ว" ? "selected" : "")>ชำระแล้ว</option>
+                            <option @(status == "รอชำระ" ? "selected" : "")>รอชำระ</option>
+                            <option @(status == "ยกเลิก" ? "selected" : "")>ยกเลิก</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary">บันทึก</button>
+                    </form>
+                </td>
+
+                <td class="text-end">@amt.ToString("N2")</td>
+
+                <td>
+                    @if (hasSlip)
+                    {
+                        <a href="@Url.Action("Slip","Admin", new { id = id })" target="_blank" title="ดูขนาดใหญ่">
+                            <img src="@Url.Action("Slip","Admin", new { id = id })" class="img-thumbnail" style="max-width:110px;max-height:110px" />
+                        </a>
+                        <div class="mt-1 d-flex flex-wrap gap-1">
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank"
+                               href="@Url.Action("Slip","Admin", new { id = id })">ดูไฟล์</a>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               href="@Url.Action("DownloadSlip","Admin", new { id = id })">ดาวน์โหลด</a>
+                            <form method="post" action="@Url.Action("RemoveSlip","Admin")" class="d-inline"
+                                  onsubmit="return confirm('ลบสลิปนี้?');">
+                                <input type="hidden" name="id" value="@id" />
+                                <button class="btn btn-sm btn-outline-danger">ลบ</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-muted">ไม่มีสลิป</span>
+                    }
+
+                    <form method="post" enctype="multipart/form-data" action="@Url.Action("UploadSlip","Admin")" class="mt-1">
+                        <input type="hidden" name="id" value="@id" />
+                        <input class="form-control form-control-sm" type="file" name="slip" accept="image/*" />
+                        <button class="btn btn-sm btn-outline-secondary mt-1">อัปโหลด/แทนที่</button>
+                    </form>
+                </td>
+
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("EditBooking","Admin", new { id = id })">แก้ไขข้อมูล</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

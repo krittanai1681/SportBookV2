@@ -1,0 +1,209 @@
+@model SportsBook.Models.BookingHistoryGroupedVm
+
+@{
+    ViewBag.Title = "ประวัติการจอง";
+    bool isAdmin = ViewBag.IsAdmin == null ? false : (bool)ViewBag.IsAdmin;
+    string qFrom = ViewBag.From as string;
+    string qTo = ViewBag.To as string;
+    string qStatus = ViewBag.Status as string;
+    string qFullName = ViewBag.FullName as string;
+    string qCourt = ViewBag.Court as string;
+    int? currentUid = null;
+    try { currentUid = Convert.ToInt32(Request.Cookies["TBAuth"]["uid"]); } catch { }
+}
+
+<div class="card mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h4 class="mb-0">ประวัติการจอง</h4>
+        <div class="actions">
+            <a href="@Url.Action("HistoryExcel","Booking", new { from = Model.From, to = Model.To, status = Model.Status, FullName = Model.FullName, court = Model.Court, courtId = Model.CourtId })"
+               class="btn btn-sm btn-outline-success">ส่งออก Excel</a>
+
+            <a href="@Url.Action("HistoryCsv","Booking", new { from = Model.From, to = Model.To, status = Model.Status, FullName = Model.FullName, court = Model.Court, courtId = Model.CourtId })"
+               class="btn btn-sm btn-outline-success">ส่งออก CSV</a>
+
+            <a href="@Url.Action("HistoryPdf","Booking", new { from = Model.From, to = Model.To, status = Model.Status, FullName = Model.FullName, court = Model.Court, courtId = Model.CourtId })"
+               class="btn btn-sm btn-outline-success">ส่งออก PDF</a>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <form class="row g-2 align-items-end" method="get" action="@Url.Action("History","Booking")">
+            <div class="col-auto">
+                <label class="form-label">วันที่จาก</label>
+                <input type="date" name="from" class="form-control" value="@qFrom" />
+            </div>
+            <div class="col-auto">
+                <label class="form-label">ถึง</label>
+                <input type="date" name="to" class="form-control" value="@qTo" />
+            </div>
+            <div class="col-auto">
+                <label class="form-label">สถานะ</label>
+                <select name="status" class="form-select">
+                    <option value="">-- ทั้งหมด --</option>
+                    <option value="รอชำระ" @(qStatus == "รอชำระ" ? "selected" : "")>รอชำระ</option>
+                    <option value="ชำระแล้ว" @(qStatus == "ชำระแล้ว" ? "selected" : "")>ชำระแล้ว</option>
+                    <option value="ยกเลิก" @(qStatus == "ยกเลิก" ? "selected" : "")>ยกเลิก</option>
+                </select>
+            </div>
+            @if (isAdmin)
+            {
+                <div class="col-auto">
+                    <label class="form-label">ผู้จอง</label>
+                    <input type="text" name="FullName" class="form-control" value="@qFullName" placeholder="ชื่อ / Username" />
+                </div>
+            }
+            <div class="col-auto">
+                <label class="form-label">สนาม</label>
+                <input type="text" name="court" class="form-control" value="@qCourt" placeholder="ชื่อสนาม" />
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary">ค้นหา</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action("History","Booking")">ล้างค่า</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>BookId</th>
+                    <th>สนาม</th>
+                    <th>วันที่</th>
+                    <th>เวลา</th>
+                    <th>ผู้จอง</th>
+                    <th>จำนวนชั่วโมง</th>
+                    <th>สถานะ</th>
+                    <th class="text-end">ยอดชำระเงิน</th>
+                    <th>ชำระเงิน/สลิป</th>
+                    <th>การทำรายการ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @{
+                    var colSpan = 10;                       // ต้องเท่าจำนวนคอลัมน์จริง
+                    var grandTotal = Model.GrandTotal;         // รวมทั้งหมด
+                    var th = new System.Globalization.CultureInfo("th-TH");
+                }
+
+                @foreach (var g in Model.Groups)
+                {
+                    var dateText = g.Date.ToString("dd/MM/yyyy", th);
+                    var dayName = g.Date.ToString("dddd", th);
+                    var subtotal = g.Subtotal;
+
+                    <tr class="table-active">
+                        <th colspan="@colSpan">
+                            วันที่ @dateText (@dayName) — @g.Items.Count รายการ
+                            <span class="float-end">รวม: @subtotal.ToString("N2") บาท</span>
+                        </th>
+                    </tr>
+
+                    foreach (var r in g.Items)   // <<< ไม่มี @ ตรงนี้ เพราะอยู่ในโหมด C# แล้ว
+                    {
+                        // ค่าที่ใช้คำนวณปุ่มยกเลิก
+                        bool policyEnabled = (ViewBag.CancelPolicyEnabled ?? false);
+                        int policyHours = (ViewBag.CancelPolicyHours ?? 0);
+                        DateTime now = (ViewBag.ServerNow ?? DateTime.Now);
+                        var startAt = r.BookingDate.Date + r.StartTime;
+                        bool inWindow = (startAt - now).TotalHours >= policyHours;
+                        bool canCancel = (r.Status == "รอชำระ") && (@isAdmin || (policyEnabled && inWindow));
+
+            <tr>
+                <td>#@r.BookingId</td>
+                <td>@r.CourtName</td>
+                <td>@r.BookingDate.ToString("yyyy-MM-dd")</td>
+                <td>@r.TimeRangeText</td>
+                <td>@r.BookedBy</td>
+                <td>@r.HoursText</td>
+                <td><span class="badge bg-@r.StatusBadgeClass">@r.Status</span></td>
+                <td class="text-end">@r.Amount.ToString("N2")</td>
+                <td>
+                @if (r.HasSlip)
+                {
+                    <a href="@r.SlipUrl" target="_blank">
+                        <img src="@r.SlipUrl" alt="สลิป" class="img-thumbnail" style="max-height:40px;" />
+                    </a>
+                }
+                else
+                {
+                    <span class="text-muted">—</span>
+                }
+                </td>
+
+
+
+                <td class="d-flex gap-1">
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="@Url.Action("Details","Booking", new { id = r.BookingId })">รายละเอียด</a>
+
+                    @* อัปโหลดสลิป: รอชำระ/ชำระแล้ว *@
+                    @if (r.Status == "รอชำระ")
+                    {
+                        <a class="btn btn-sm btn-outline-success"
+                           href="@Url.Action("UploadSlip","Booking", new { id = r.BookingId })">อัปโหลดสลิป</a>
+                    }
+                    else if (r.Status == "ชำระแล้ว")
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            อัปโหลดสลิป
+                        </button>
+                    }
+
+
+                    @* ยกเลิก *@
+                    @if (canCancel)
+                    {
+                        using (Html.BeginForm("Cancel", "Booking", FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("id", r.BookingId)
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('ยืนยันยกเลิกการจอง #@r.BookingId ?');">
+                                ยกเลิก
+                            </button>
+                        }
+                    }
+                    else if (r.Status == "รอชำระ")
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                title="ยกเลิกได้ต้องล่วงหน้าอย่างน้อย @policyHours ชม. ก่อนเริ่ม หรือให้แอดมินยกเลิก">
+                            ยกเลิก
+                        </button>
+
+                        if (isAdmin)   // << อยู่ในโหมด C# แล้ว ไม่ต้องใส่ @
+                        {
+                            <a class="btn btn-sm btn-light"
+                               href="@Url.Action("CancellationPolicy","Admin")"
+                               title="ไปที่ กำหนดเงื่อนไขยกเลิกจอง">ตั้งค่านโยบาย</a>
+                        }
+                    }
+                    else if (r.Status == "ชำระแล้ว")
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                            ยกเลิก
+                        </button>
+                    }
+                </td>
+
+
+                <td></td>
+                @* คอลัมน์ ‘การทำรายการ’ แยกไว้ ถ้าจะย้ายปุ่มไปคอลัมน์นี้ ให้ย้ายทั้งบล็อกด้านบนมาแทน *@
+            </tr>
+                    }
+                }
+
+                <tr class="table-dark">
+                    <th colspan="@colSpan" class="text-end">
+                        รวมทั้งหมด: @grandTotal.ToString("N2") บาท
+                    </th>
+                </tr>
+            </tbody>
+
+
+
+        </table>
+    </div>
+</div>

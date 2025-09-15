@@ -1,0 +1,54 @@
+@using System
+@using System.Data
+
+@{
+    var isEdit = Model != null;
+
+    // ค่าเริ่มต้น
+    TimeSpan openTs = new TimeSpan(6, 0, 0);
+    TimeSpan closeTs = new TimeSpan(23, 0, 0);
+    string CourtName = "";
+    int? courtId = null;
+
+    if (isEdit)
+    {
+        var row = (DataRow)Model;
+        CourtName = Convert.ToString(row["CourtName"]);
+        courtId = Convert.ToInt32(row["CourtId"]);
+
+        // ต้องใส่ {} เสมอใน Razor
+        if (row["OpenTime"] != DBNull.Value) { openTs = (TimeSpan)row["OpenTime"]; }
+        if (row["CloseTime"] != DBNull.Value) { closeTs = (TimeSpan)row["CloseTime"]; }
+    }
+
+    string openStr = openTs.ToString(@"hh\:mm");
+    string closeStr = closeTs.ToString(@"hh\:mm");
+}
+
+<h3>@(isEdit ? "แก้ไขสนาม" : "เพิ่มสนาม")</h3>
+
+<form method="post" action="@Url.Action("EditCourt","Admin")">
+    @if (isEdit)
+    {
+        <input type="hidden" name="CourtId" value="@courtId" />
+    }
+
+    <div class="mb-3">
+        <label class="form-label">ชื่อสนาม</label>
+        <input class="form-control" name="CourtName" value="@CourtName" required />
+    </div>
+
+    <div class="row g-2">
+        <div class="col-md-3">
+            <label class="form-label">เวลาเปิด</label>
+            <input class="form-control" name="OpenTime" type="time" value="@openStr" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">เวลาปิด</label>
+            <input class="form-control" name="CloseTime" type="time" value="@closeStr" required />
+        </div>
+    </div>
+
+    <button class="btn btn-primary mt-3">บันทึก</button>
+    <a class="btn btn-secondary mt-3" href="@Url.Action("Courts","Admin")">กลับ</a>
+</form>

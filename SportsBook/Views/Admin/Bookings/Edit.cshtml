@@ -1,0 +1,69 @@
+@using System
+@using System.Data
+
+@{
+    var row = (DataRow)Model;
+    int bookingId = Convert.ToInt32(row["BookingId"]);
+    int courtId   = Convert.ToInt32(row["CourtId"]);
+    DateTime date = (DateTime)row["BookingDate"];
+    TimeSpan st   = (TimeSpan)row["StartTime"];
+    TimeSpan en   = (TimeSpan)row["EndTime"];
+    string status = Convert.ToString(row["Status"]);
+    decimal total = Convert.ToDecimal(row["TotalAmount"]);
+    var courts = (DataTable)ViewBag.Courts;
+
+    string dateStr = date.ToString("yyyy-MM-dd");
+    string stStr   = st.ToString(@"hh\:mm");
+    string enStr   = en.ToString(@"hh\:mm");
+    string totStr  = total.ToString("0.00");
+}
+
+<h3>แก้ไขการจอง #@bookingId</h3>
+
+@if (TempData["err"] != null) { <div class="alert alert-danger">@TempData["err"]</div> }
+@if (TempData["ok"]  != null) { <div class="alert alert-success">@TempData["ok"]</div> }
+
+<form method="post" action="@Url.Action("EditBooking","Admin")">
+  <input type="hidden" name="BookingId" value="@bookingId" />
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">สนาม</label>
+      <select class="form-select" name="CourtId">
+        @foreach (DataRow c in courts.Rows) {
+          int cid = Convert.ToInt32(c["CourtId"]);
+          string sel = (cid == courtId) ? "selected" : "";
+          <option value="@cid" @Html.Raw(sel)>@c["CourtName"]</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">วันที่</label>
+      <input class="form-control" type="date" name="BookingDate" value="@dateStr" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">เริ่ม</label>
+      <input class="form-control" type="time" name="StartTime" value="@stStr" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">สิ้นสุด</label>
+      <input class="form-control" type="time" name="EndTime" value="@enStr" />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">สถานะ</label>
+      <select class="form-select" name="Status">
+          <option @(status == "ชำระแล้ว" ? "selected" : "")>ชำระแล้ว</option>
+        <option @(status=="รอชำระ" ? "selected" : "")>รอชำระ</option>
+        <option @(status=="ยกเลิก" ? "selected" : "")>ยกเลิก</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">ยอดรวม (บาท)</label>
+      <input class="form-control" type="number" step="0.01" name="TotalAmount" value="@totStr" />
+      <small class="text-muted">ปล่อยว่าง/ใส่ 0 เพื่อคำนวณอัตโนมัติจากช่วงราคา</small>
+    </div>
+  </div>
+
+  <button class="btn btn-primary mt-3">บันทึก</button>
+  <a class="btn btn-secondary mt-3" href="@Url.Action("Bookings","Admin")">กลับ</a>
+</form>

@@ -1,0 +1,28 @@
+/* === SportsBook Mobile Responsive Add-on === */
+.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+/* default desktop already handled by your main CSS */
+
+/* breakpoints */
+@media (max-width: 992px){
+  :root{ --slotWidth: 60px; --rowHeight: 44px; }
+  .booking-table thead th{ font-size:.85rem; }
+  .booking-table .time-col{ font-size:.8rem; }
+  .timeslot.booked .pill{ height:28px; margin:6px; font-size:.9rem; }
+}
+@media (max-width: 768px){
+  :root{ --slotWidth: 52px; --rowHeight: 42px; }
+  .schedule-card{ padding:12px; }
+  .booking-table thead th{ font-size:.8rem; }
+  .booking-table .court-col{ width:140px; min-width:140px; }
+  .timeslot.booked .pill{ height:26px; font-size:.85rem; }
+}
+@media (max-width: 576px){
+  :root{ --slotWidth: 46px; --rowHeight: 40px; }
+  .booking-table .court-col{ width:128px; min-width:128px; }
+  .booking-table .time-col{ font-size:.75rem; }
+  .timeslot.booked .pill{ height:24px; font-size:.8rem; }
+  .schedule-card{ border-radius:10px; }
+}
+
+/* allow horizontal pan on touch; selection will use long-press from JS */
+#timelineTable td.timeslot.free{ touch-action: pan-x; }

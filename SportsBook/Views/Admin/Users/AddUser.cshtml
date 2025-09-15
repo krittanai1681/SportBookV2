@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "เพิ่มผู้ใช้";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-lg-5">
+          <h3 class="mb-4">เพิ่มผู้ใช้</h3>
+          @if (ViewBag.Error != null) {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+          }
+          @using (Html.BeginForm("AddUser", "Admin", FormMethod.Post, new { @class="row g-3" }))
+          {
+            @Html.AntiForgeryToken()
+            <div class="col-12 col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล</label>
+              <input type="text" name="FullName" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">อีเมล</label>
+              <input type="email" name="Email" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">เบอร์โทร</label>
+              <input type="tel" name="Phone" class="form-control" />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Line ID</label>
+              <input type="text" name="LineId" class="form-control" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">สิทธิ์</label>
+              <select name="Role" class="form-select">
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">สถานะ</label>
+              <select name="Status" class="form-select">
+                <option value="ปกติ">ปกติ</option>
+                <option value="บล็อก">บล็อก</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">รหัสผ่านเริ่มต้น</label>
+              <input type="password" name="Password" class="form-control" placeholder="เว้นว่าง=123456" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">ยืนยันรหัสผ่าน</label>
+              <input type="password" name="ConfirmPassword" class="form-control" placeholder="ใส่เมื่อกำหนดรหัสเอง" />
+            </div>
+            <div class="col-12 d-grid mt-2">
+              <button class="btn btn-primary">บันทึก</button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

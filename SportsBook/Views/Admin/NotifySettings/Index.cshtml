@@ -1,0 +1,64 @@
+﻿@model System.Data.DataRow
+@{
+    ViewBag.Title = "ตั้งค่าระบบแจ้งเตือน";
+}
+
+<h3>ตั้งค่าระบบแจ้งเตือน (Telegram)</h3>
+
+@if (TempData["ok"] != null)
+{<div class="alert alert-success">@TempData["ok"]</div>}
+
+<form method="post" action="@Url.Action("NotifySettingsSave","Admin")">
+    @Html.AntiForgeryToken()
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="IsEnabled" id="IsEnabled"
+               @(Convert.ToInt32(Model["IsEnabled"]) == 1 ? "checked" : "") />
+        <label class="form-check-label" for="IsEnabled">เปิดระบบแจ้งเตือนทั้งหมด</label>
+    </div>
+
+    <h5>ค่า Default</h5>
+    <div class="row g-2 mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Default Token</label>
+            <input class="form-control" name="DefaultToken" value="@Model["DefaultToken"]" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Default Chat ID</label>
+            <input class="form-control" name="DefaultChatId" value="@Model["DefaultChatId"]" />
+        </div>
+    </div>
+
+    <hr />
+    @helper Block(string key, string title)
+    {
+        var en = Convert.ToInt32(Model[$"{key}Enabled"]) == 1 ? "checked" : "";
+        <div class="card mb-3">
+            <div class="card-header"><strong>@title</strong></div>
+            <div class="card-body">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="@key@("Enabled")" id="@key@("Enabled")" @en />
+                    <label class="form-check-label">เปิดการส่งแจ้งเตือนสำหรับเหตุการณ์นี้</label>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Token (ปล่อยว่าง = ใช้ Default)</label>
+                        <input class="form-control" name="@key@("Token")" value="@Model[$"{key}Token"]" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Chat ID (ปล่อยว่าง = ใช้ Default)</label>
+                        <input class="form-control" name="@key@("ChatId")" value="@Model[$"{key}ChatId"]" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @Block("Register", "1) สมัครสมาชิก")
+    @Block("AddUser", "2) เพิ่มผู้ใช้งาน (Admin)")
+    @Block("Payment", "3) อัปโหลดสลิป/ชำระแล้ว")
+    @Block("Booking", "4) จองสนาม")
+    @Block("Cancel", "5) ยกเลิกการจอง")
+
+    <button class="btn btn-primary">บันทึกการตั้งค่า</button>
+</form>

@@ -1,0 +1,38 @@
+<h3>จัดการสนาม</h3>
+<a class="btn btn-primary mb-2" href="@Url.Action("EditCourt")">เพิ่มสนาม</a>
+<table class="table table-striped">
+  <thead><tr><th>ชื่อสนาม</th><th>เวลาเปิด</th><th>เวลาปิด</th><th></th></tr></thead>
+  <tbody>
+  @foreach (System.Data.DataRow r in Model.Rows) {
+    <tr>
+      <td>@r["CourtName"]</td>
+  @{
+    var open  = (TimeSpan)r["OpenTime"];
+    var close = (TimeSpan)r["CloseTime"];
+}
+<td>@open.ToString(@"hh\:mm")</td>
+<td>@close.ToString(@"hh\:mm")</td>
+
+<td class="text-nowrap">
+    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("EditCourt", new { id = r["CourtId"] })">แก้ไข</a>
+    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Pricing", new { courtId = r["CourtId"] })">ตั้งราคา</a>
+    @* ส่วนปุ่มในคอลัมน์การกระทำ *@
+    <form method="post" action="@Url.Action("ToggleCourtClosed","Admin")" class="d-inline">
+        <input type="hidden" name="id" value="@r["CourtId"]" />
+        <button class="btn btn-sm @(Convert.ToInt32(r["IsClosed"])==1?"btn-warning":"btn-outline-secondary")">
+            @(Convert.ToInt32(r["IsClosed"])==1?"เปิดสนาม":"ปิดสนาม")
+        </button>
+    </form>
+
+
+    @* แสดง Badge สถานะ *@
+    @if (Convert.ToInt32(r["IsClosed"]) == 1)
+    {
+        <span class="badge bg-danger ms-2">ปิดสนาม</span>
+    }
+  
+</td>
+    </tr>
+  }
+  </tbody>
+</table>

@@ -1,0 +1,56 @@
+@model SportsBook.Models.BookingSummaryViewModel
+<h3>ยืนยันการจอง</h3>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-body">
+        <p><strong>สนาม:</strong> @Model.CourtName</p>
+        <p><strong>วันที่:</strong> @Model.Date.ToString("dd/MM/yyyy")</p>
+        <p><strong>เวลา:</strong> @Model.Start.ToString("hh\\:mm") - @Model.End.ToString("hh\\:mm")</p>
+        <p><strong>ยอดชำระ:</strong> @Model.Amount.ToString("N2") บาท</p>
+      </div>
+    </div>
+    <form method="post" action="@Url.Action("Confirm")">
+      <input type="hidden" name="courtId" value="@Model.CourtId"/>
+      <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")"/>
+      <input type="hidden" name="start" value="@Model.Start.ToString("hh\\:mm")"/>
+      <input type="hidden" name="end" value="@Model.End.ToString("hh\\:mm")"/>
+      <div class="mb-3">
+        <label class="form-label">วิธีชำระเงิน</label>
+        <select class="form-select" name="paymentMethod">
+          <option>PromptPay</option>
+          <option>CreditCard</option>
+        </select>
+      </div>
+      <button class="btn btn-primary">ยืนยันการจอง</button>
+    </form>
+  </div>
+  <div class="col-md-6">
+      <div class="card">
+          <div class="card-header">สแกนชำระ PromptPay</div>
+          <div class="card-body">
+              @if (Model.BookingId.HasValue)
+              {
+                  <!-- กรณีมีเลขการจอง: ใช้ QR จากเซิร์ฟเวอร์ (ฝัง Bill No. 62.01 ได้) -->
+                  <img src="@Url.Action("Qr","Booking", new { id = Model.BookingId.Value })"
+                       alt="PromptPay QR" width="220" height="220" />
+              }
+              else
+              {
+                  <!-- ยังไม่มีเลขการจอง: แสดง QR จาก payload ฝั่ง client -->
+                  <div id="qr" class="mb-2"></div>
+                  <script>
+          new QRCode(document.getElementById('qr'), {
+            text: '@Model.PromptPayPayload', width: 220, height: 220
+          });
+                  </script>
+              }
+              <code class="small">@Model.PromptPayPayload</code>
+              <p class="text-muted mt-2">หลังชำระ กรุณาแนบสลิปให้แอดมินยืนยัน</p>
+          </div>
+      </div>
+
+  </div>
+@*<script>
+  new QRCode(document.getElementById('qr'), { text: '@Model.PromptPayPayload', width: 220, height: 220 });
+</script>*@

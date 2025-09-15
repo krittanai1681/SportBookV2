@@ -1,0 +1,88 @@
+/* timeline-mobile.css : mobile friendly tweaks for SportsBook */
+@media (max-width: 768px) {
+    :root {
+        --slotWidth: 56px;
+        --rowHeight: 44px;
+    }
+
+    .schedule-card {
+        padding: 10px;
+        border-radius: 12px
+    }
+
+    .booking-table {
+        width: 120%;
+    }
+
+        .booking-table .time-col {
+            min-width: var(--slotWidth);
+            font-size: .8rem
+        }
+
+    #timelineTable td.timeslot {
+        height: var(--rowHeight)
+    }
+
+        #timelineTable td.timeslot .slot-content {
+            font-size: .8rem
+        }
+
+    .table-responsive {
+        -webkit-overflow-scrolling: touch
+    }
+    /* make cells easier to tap */
+    #timelineTable td.timeslot.free {
+        padding: 6px 4px
+    }
+}
+
+/* selection colors remain the same; make tap-start obvious */
+#timelineTable td.timeslot.free.tapstart {
+    outline: 2px dashed #0d6efd;
+    outline-offset: -2px;
+    background: rgba(13,110,253,.08);
+}
+
+/* floating confirm bar (auto-injected by JS) */
+.tb-slotbar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: #0d6efd;
+    color: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(13,110,253,.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    z-index: 1090;
+    font-size: 15px;
+}
+
+    .tb-slotbar .info {
+        opacity: .95
+    }
+
+    .tb-slotbar .btn {
+        background: #fff;
+        color: #0d6efd;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 600;
+    }
+
+        .tb-slotbar .btn:active {
+            transform: scale(.98)
+        }
+
+@media (min-width: 769px) {
+    .tb-slotbar {
+        display: none
+    }
+}
+body, button, input, select, textarea {
+    font-family: 'Noto Sans Thai', 'Tahoma', sans-serif;
+}

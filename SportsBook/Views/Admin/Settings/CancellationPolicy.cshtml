@@ -1,0 +1,55 @@
+﻿@model SportsBook.Models.CancellationPolicyVm
+@{
+    ViewBag.Title = "กำหนดเงื่อนไขยกเลิกจอง";
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">กำหนดเงื่อนไขยกเลิกจอง</h4>
+        <a href="@Url.Action("Dashboard","Admin")" class="btn btn-sm btn-outline-secondary">กลับ</a>
+    </div>
+
+    <div class="card-body">
+        @if (TempData["ok"] != null)
+        {
+            <div class="alert alert-success">@TempData["ok"]</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                กรุณาตรวจสอบข้อมูลให้ถูกต้อง
+            </div>
+        }
+
+        <form method="post" class="row g-3" action="@Url.Action("CancellationPolicy","Admin")">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    @Html.CheckBoxFor(m => m.IsEnabled, new { @class = "form-check-input", id = "isEnabled" })
+                    <label for="isEnabled" class="form-check-label">เปิดใช้งานนโยบายยกเลิก</label>
+                </div>
+                <div class="form-text">
+                    เมื่อเปิดใช้งาน จะอนุญาตให้ลูกค้ายกเลิกด้วยตนเองภายในเวลาที่กำหนดด้านล่าง
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">ต้องยกเลิกล่วงหน้า (ชั่วโมง)</label>
+                @Html.TextBoxFor(m => m.HoursBeforeStart, new { @class = "form-control", type = "number", min = "0", step = "1" })
+                @Html.ValidationMessageFor(m => m.HoursBeforeStart, "", new { @class = "text-danger" })
+                <div class="form-text">เช่น 2 = ต้องยกเลิกล่วงหน้าอย่างน้อย 2 ชั่วโมงก่อนถึงเวลาเริ่มเล่น</div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">อัปเดตล่าสุด</label>
+                <input class="form-control" value="@(Model.UpdatedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "-")" disabled />
+            </div>
+
+            <div class="col-12">
+                <button class="btn btn-primary">บันทึก</button>
+            </div>
+        </form>
+    </div>
+</div>
